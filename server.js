@@ -21,19 +21,6 @@ app.use(express.json());
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 /* =========================
-   EMAIL TRANSPORTER
-========================= */
-const transporter = nodemailer.createTransport({
-    host: "smtp.zoho.com",
-    port: 465,
-    secure: true,
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
-});
-
-/* =========================
    ROUTE
 ========================= */
 app.post("/send", async (req, res) => {
@@ -72,11 +59,11 @@ ${message}
         /* =========================
            AUTO REPLY TO CLIENT
         ========================= */
-        const mailToClient = {
-            from: `"Stackvra" <${process.env.EMAIL_USER}>`,
-            to: email,
-            subject: "We received your request - Stackvra",
-            text: `
+        await resend.emails.send({
+    from: "Stackvra <contact@stackvra.com>",
+    to: email,
+    subject: "We received your request - Stackvra",
+    text: `
 Hi ${name},
 
 Thank you for contacting Stackvra.
@@ -86,14 +73,12 @@ We have received your request for the ${plan || "General"} pack.
 Our team will review it and get back to you shortly.
 
 — Stackvra Team
-            `
-        };
+`
+});
 
         /* =========================
            SEND EMAILS
         ========================= */
-        await transporter.sendMail(mailToYou);
-        await transporter.sendMail(mailToClient);
 
         return res.json({ success: true });
 
