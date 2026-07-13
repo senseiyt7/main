@@ -1,7 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 const cors = require("cors");
 
 const app = express();
@@ -16,6 +16,9 @@ app.use(cors({
     ]
 }));
 app.use(express.json());
+
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 /* =========================
    EMAIL TRANSPORTER
@@ -50,23 +53,21 @@ app.post("/send", async (req, res) => {
         /* =========================
            EMAIL TO YOU
         ========================= */
-        const mailToYou = {
-            from: `"Stackvra" <${process.env.EMAIL_USER}>`,
-            to: process.env.EMAIL_USER,
-            replyTo: email,
-            subject: `New ${plan || "General"} Inquiry - Stackvra`,
-            text: `
-New Contact Request:
-
+await resend.emails.send({
+    from: "Stackvra <contact@stackvra.com>",
+    to: process.env.EMAIL_USER,
+    reply_to: email,
+    subject: `New ${plan || "General"} Inquiry - Stackvra`,
+    text: `
 Name: ${name}
 Email: ${email}
-Phone: ${phone || "Not provided"}
-Plan: ${plan || "N/A"}
+Phone: ${phone}
+Plan: ${plan}
 
 Message:
 ${message}
-            `
-        };
+`
+});
 
         /* =========================
            AUTO REPLY TO CLIENT
