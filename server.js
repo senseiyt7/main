@@ -11,7 +11,8 @@ const app = express();
 ========================= */
 app.use(cors({
     origin: [
-        "https://stackvra-backend.onrender.com"
+        "https://stackvra.com",
+        "https://www.stackvra.com"
     ]
 }));
 app.use(express.json());
